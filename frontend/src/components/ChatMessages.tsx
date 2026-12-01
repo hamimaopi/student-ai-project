@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ChatMessage, TeacherBadge } from '../types';
+import { ChatMessage, SessionParticipant, TeacherBadge } from '../types';
 import { ThinkingIndicator } from './ThinkingIndicator';
 import { formatMessageTime, formatDuration } from '../utils/formatters';
 import { getStudentAvatarUrl } from '../utils/avatarUtils';
@@ -17,6 +17,9 @@ interface Props {
   startedAt?: string;
   endedAt?: string | null;
   onOpenDebrief?: () => void;
+  classroomSubject?: string;
+  classroomName?: string;
+  participants?: SessionParticipant[];
 }
 
 const BADGE_EMOJIS: Record<TeacherBadge, string> = {
@@ -54,7 +57,10 @@ export const ChatMessages: React.FC<Props> = ({
   teacherBadge = 'fox',
   startedAt,
   endedAt,
-  onOpenDebrief
+  onOpenDebrief,
+  classroomSubject,
+  classroomName: _classroomName,
+  participants: _participants
 }) => {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -67,16 +73,20 @@ export const ChatMessages: React.FC<Props> = ({
     endedAt || (messages.length > 1 ? messages[messages.length - 1].createdAt : null)
   );
 
+  const isMath = classroomSubject && (classroomSubject.toUpperCase() === 'MATH' || classroomSubject.toUpperCase() === 'MATHEMATICS');
+
   return (
     <div id="chat-messages-container" className={styles.container}>
       {messages.length === 0 && !isThinking && (
         <div className={styles.emptyState}>
           <div className={styles.emptyIcon}>💬</div>
           <h4 className={styles.emptyTitle}>
-            Science Classroom Ready
+            {isMath ? 'Math Classroom Ready' : 'Science Classroom Ready'}
           </h4>
           <p className={styles.emptyText}>
-            Marcus, Lena, and Sue are sitting at their desks ready for science class! Ask them what caused Anthony's cold to start the discussion, or call on a specific student.
+            {isMath
+              ? 'Matty, Melinda, and Toby just received their algebra quizzes on simplifying expressions! Ask them about Question 4 (3x + 2y + 5x + 4) to start the discussion, or call on a specific student.'
+              : "Marcus, Lena, and Sue are sitting at their desks ready for science class! Ask them what caused Anthony's cold to start the discussion, or call on a specific student."}
           </p>
         </div>
       )}

@@ -23,7 +23,10 @@ interface Props {
 const NAME_ALIASES: Record<string, string[]> = {
   marcus: ['marcus', 'markus', 'marcos', 'marcuss'],
   lena: ['lena', 'leena', 'leana', 'lina'],
-  sue: ['sue', 'su', 'suzy', 'susie']
+  sue: ['sue', 'su', 'suzy', 'susie'],
+  matty: ['matty', 'mattie', 'matt', 'mat'],
+  melinda: ['melinda', 'malinda', 'mellinda', 'mel'],
+  toby: ['toby', 'tobias', 'tobi', 'tobie']
 };
 
 function detectAddressedStudent(text: string, participants?: SessionParticipant[]): SessionParticipant | null {
@@ -334,6 +337,9 @@ export const ClassroomView: React.FC<Props> = ({
             startedAt={session.startedAt}
             endedAt={session.endedAt}
             onOpenDebrief={() => setShowDebrief(true)}
+            classroomSubject={session.subject}
+            classroomName={session.classroomName}
+            participants={session.participants}
           />
 
           <ChatInput
@@ -344,6 +350,7 @@ export const ClassroomView: React.FC<Props> = ({
             onSelectStudent={setSelectedStudentId}
             studentState={activeParticipant?.currentState}
             studentName={activeParticipant?.studentName}
+            classroomSubject={session.subject}
           />
         </main>
       </div>

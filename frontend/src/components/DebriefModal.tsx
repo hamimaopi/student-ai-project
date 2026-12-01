@@ -29,9 +29,28 @@ export const DebriefModal: React.FC<Props> = ({ session, onClose, onRestart }) =
 
   // Attention Equity Breakdown
   const equityBreakdown = debrief?.equityBreakdown || {};
-  const marcusPct = equityBreakdown['Marcus'] ?? 40;
-  const lenaPct = equityBreakdown['Lena'] ?? 20;
-  const suePct = equityBreakdown['Sue'] ?? 40;
+
+  const isMath = session.subject && (session.subject.toUpperCase() === 'MATH' || session.subject.toUpperCase() === 'MATHEMATICS');
+
+  const STUDENT_COLORS = [
+    { gradient: 'linear-gradient(90deg, #38bdf8, #0284c7)', dot: '#38bdf8', icon: '👦' },
+    { gradient: 'linear-gradient(90deg, #c084fc, #9333ea)', dot: '#c084fc', icon: '👧' },
+    { gradient: 'linear-gradient(90deg, #fbbf24, #f59e0b)', dot: '#fbbf24', icon: '🧒' },
+    { gradient: 'linear-gradient(90deg, #34d399, #059669)', dot: '#34d399', icon: '🧑' }
+  ];
+
+  const STUDENT_META: Record<string, { gradient: string; dot: string; icon: string }> = {
+    Marcus: { gradient: 'linear-gradient(90deg, #38bdf8, #0284c7)', dot: '#38bdf8', icon: '👦' },
+    Lena: { gradient: 'linear-gradient(90deg, #c084fc, #9333ea)', dot: '#c084fc', icon: '👧' },
+    Sue: { gradient: 'linear-gradient(90deg, #fbbf24, #f59e0b)', dot: '#fbbf24', icon: '👩' },
+    Matty: { gradient: 'linear-gradient(90deg, #38bdf8, #0284c7)', dot: '#38bdf8', icon: '👦' },
+    Melinda: { gradient: 'linear-gradient(90deg, #c084fc, #9333ea)', dot: '#c084fc', icon: '👧' },
+    Toby: { gradient: 'linear-gradient(90deg, #fbbf24, #f59e0b)', dot: '#fbbf24', icon: '👦' }
+  };
+
+  const targetSummary = participants
+    .map((p) => `${p.studentName}: ${p.participationWeight ?? Math.round(100 / Math.max(1, participants.length))}%`)
+    .join(' · ');
 
   // Student Outcomes
   const outcomes = debrief?.studentOutcomes || {};
@@ -113,8 +132,11 @@ export const DebriefModal: React.FC<Props> = ({ session, onClose, onRestart }) =
             const finState: StudentState = outcome?.finalState || p.currentState;
             const turnsSpoken = outcome?.turnsSpoken ?? p.turnsSpoken ?? 0;
             const studentMastery = outcome ? outcome.masteryAchieved : finState === 'UNDERSTANDING';
+            const defaultBreakthrough = isMath
+              ? 'Recognized how to properly identify and combine like terms.'
+              : 'Realized viral pathogens and incubation periods caused the cold.';
             const breakthrough = outcome?.breakthroughMoment || (studentMastery
-              ? 'Realized viral pathogens and incubation periods caused the cold.'
+              ? defaultBreakthrough
               : 'Actively questioned initial assumptions in dialogue with peers.');
 
             return (
@@ -176,46 +198,38 @@ export const DebriefModal: React.FC<Props> = ({ session, onClose, onRestart }) =
               ⚖️ Facilitation Attention Equity
             </span>
             <span className={styles.equitySubtitle}>
-              Actual Student Turns vs Target Weight (Marcus: 40% · Lena: 20% · Sue: 40%)
+              Actual Student Turns vs Target Weight ({targetSummary})
             </span>
           </div>
 
           {/* Stacked Percentage Bar for Students */}
-          <div
-            className={styles.stackedBarEquity}
-            style={{
-              '--marcus-pct': `${marcusPct}%`,
-              '--lena-pct': `${lenaPct}%`,
-              '--sue-pct': `${suePct}%`
-            } as React.CSSProperties}
-          >
-            <div
-              className={styles.barMarcus}
-              title={`Marcus: ${marcusPct}% (Target: 40%)`}
-            />
-            <div
-              className={styles.barLena}
-              title={`Lena: ${lenaPct}% (Target: 20%)`}
-            />
-            <div
-              className={styles.barSue}
-              title={`Sue: ${suePct}% (Target: 40%)`}
-            />
+          <div className={styles.stackedBarEquity}>
+            {participants.map((p, idx) => {
+              const pct = equityBreakdown[p.studentName] ?? (p.participationWeight ?? Math.round(100 / Math.max(1, participants.length)));
+              const target = p.participationWeight ?? Math.round(100 / Math.max(1, participants.length));
+              const meta = STUDENT_META[p.studentName] || STUDENT_COLORS[idx % STUDENT_COLORS.length];
+              return (
+                <div
+                  key={p.id}
+                  style={{ width: `${pct}%`, background: meta.gradient, transition: 'width 600ms ease' }}
+                  title={`${p.studentName}: ${pct}% (Target: ${target}%)`}
+                />
+              );
+            })}
           </div>
 
           <div className={styles.legendRow}>
-            <span className={styles.legendItem}>
-              <span className={styles.legendDotMarcus} />
-              👦 Marcus: {marcusPct}% (Target: 40%)
-            </span>
-            <span className={styles.legendItem}>
-              <span className={styles.legendDotLena} />
-              👧 Lena: {lenaPct}% (Target: 20%)
-            </span>
-            <span className={styles.legendItem}>
-              <span className={styles.legendDotSue} />
-              👩 Sue: {suePct}% (Target: 40%)
-            </span>
+            {participants.map((p, idx) => {
+              const pct = equityBreakdown[p.studentName] ?? (p.participationWeight ?? Math.round(100 / Math.max(1, participants.length)));
+              const target = p.participationWeight ?? Math.round(100 / Math.max(1, participants.length));
+              const meta = STUDENT_META[p.studentName] || STUDENT_COLORS[idx % STUDENT_COLORS.length];
+              return (
+                <span key={p.id} className={styles.legendItem}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: meta.dot, flexShrink: 0 }} />
+                  {meta.icon} {p.studentName}: {pct}% (Target: {target}%)
+                </span>
+              );
+            })}
           </div>
 
           {/* Classroom Facilitator Coaching Advice */}

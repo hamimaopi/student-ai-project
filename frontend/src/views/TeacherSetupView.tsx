@@ -5,8 +5,14 @@ import { getStudentAvatarUrl } from '../utils/avatarUtils';
 import styles from './TeacherSetupView.module.css';
 
 interface Props {
-  classroom: ClassroomDetail;
-  onStartSession: (teacherName: string, teacherBadge: TeacherBadge) => Promise<void>;
+  classroom?: ClassroomDetail;
+  classrooms?: ClassroomDetail[];
+  onStartSession: (
+    teacherName: string,
+    teacherBadge: TeacherBadge,
+    classroomId?: string,
+    scenarioId?: string
+  ) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -14,6 +20,7 @@ type ClassroomTab = 'SCIENCE' | 'MATH';
 
 export const TeacherSetupView: React.FC<Props> = ({
   classroom,
+  classrooms = [],
   onStartSession,
   isLoading
 }) => {
@@ -22,8 +29,13 @@ export const TeacherSetupView: React.FC<Props> = ({
   const [teacherBadge, setTeacherBadge] = useState<TeacherBadge>('fox');
   const [error, setError] = useState<string | null>(null);
 
-  const scenario = classroom.scenarios?.[0];
-  const student = classroom.students?.[0];
+  const allClassrooms = classrooms.length > 0 ? classrooms : (classroom ? [classroom] : []);
+  const currentClassroom = allClassrooms.find((c) => c.subject?.toUpperCase() === selectedTab)
+    || (selectedTab === 'SCIENCE' ? allClassrooms[0] : allClassrooms[1])
+    || classroom;
+
+  const scenario = currentClassroom?.scenarios?.[0];
+  const students = currentClassroom?.students || [];
 
   const handleEnterClassroom = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -31,9 +43,13 @@ export const TeacherSetupView: React.FC<Props> = ({
       setError('Please enter your teacher name before entering the classroom.');
       return;
     }
+    if (!currentClassroom || !scenario) {
+      setError(`No scenario configured for the ${selectedTab} Classroom.`);
+      return;
+    }
     setError(null);
     try {
-      await onStartSession(teacherName.trim(), teacherBadge);
+      await onStartSession(teacherName.trim(), teacherBadge, currentClassroom.id, scenario.id);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to start session');
     }
@@ -45,7 +61,7 @@ export const TeacherSetupView: React.FC<Props> = ({
       <section id="hero-banner" className="hero-banner">
         <div className={`container-max ${styles.heroContent}`}>
           <div className={styles.badgePill}>
-            <span>🔬</span>
+            <span>🎓</span>
             <span>Interactive AI Pedagogy Lab</span>
           </div>
 
@@ -54,7 +70,7 @@ export const TeacherSetupView: React.FC<Props> = ({
           </h1>
 
           <p className="hero-subtitle">
-            Step into the teacher's role. Guide an AI middle school student holding a common scientific misconception and guide them toward authentic causal understanding.
+            Step into the teacher's role. Guide middle school students through common misconceptions in science and mathematics toward authentic conceptual understanding.
           </p>
 
           <div className={styles.heroPillsRow}>
@@ -100,7 +116,7 @@ export const TeacherSetupView: React.FC<Props> = ({
               </span>
             </button>
 
-            {/* Math Tab (Coming Soon) */}
+            {/* Math Tab */}
             <button
               id="tab-classroom-math"
               type="button"
@@ -109,8 +125,8 @@ export const TeacherSetupView: React.FC<Props> = ({
             >
               <span className={styles.tabIcon}>📐</span>
               <span>Math</span>
-              <span className={styles.tabBadgeComingSoon}>
-                Coming Soon
+              <span className={styles.tabBadgeActive}>
+                Active
               </span>
             </button>
           </div>
@@ -121,8 +137,8 @@ export const TeacherSetupView: React.FC<Props> = ({
             </div>
           )}
 
-          {/* Tab 1: Science Classroom Content */}
-          {selectedTab === 'SCIENCE' ? (
+          {/* Active Classroom Setup Card */}
+          {currentClassroom ? (
             <div className={`glass-panel animate-slide-up ${styles.setupCard}`}>
               <form onSubmit={handleEnterClassroom} className={styles.form}>
                 <div className={styles.formGrid}>
@@ -164,16 +180,16 @@ export const TeacherSetupView: React.FC<Props> = ({
                         Classroom Assignment
                       </div>
                       <h3 className={styles.classroomHeading}>
-                        {classroom.name}
+                        {currentClassroom.name}
                       </h3>
                       <p className={styles.classroomDesc}>
-                        {classroom.description}
+                        {currentClassroom.description}
                       </p>
 
                       {/* Students on roster preview */}
                       <div className={styles.studentsList}>
-                        {classroom.students && classroom.students.length > 0 ? (
-                          classroom.students.map((st) => (
+                        {students && students.length > 0 ? (
+                          students.map((st) => (
                             <div key={st.id} className={styles.studentCard}>
                               <img
                                 src={getStudentAvatarUrl(st.name, st.avatarUrl)}
@@ -201,21 +217,14 @@ export const TeacherSetupView: React.FC<Props> = ({
                         ) : (
                           <div className={styles.studentCard}>
                             <img
-                              src={getStudentAvatarUrl(student?.name, student?.avatarUrl)}
-                              alt={student?.name || 'Sue'}
+                              src="/images/avatar_sue.png"
+                              alt="Student"
                               className={styles.studentAvatar}
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = getStudentAvatarUrl(student?.name);
-                              }}
                             />
                             <div>
                               <div className={styles.studentNameRow}>
-                                <span className={styles.studentName}>
-                                  {student?.name || 'Sue'}
-                                </span>
-                                <span className={styles.studentGradeBadge}>
-                                  {student?.gradeLevel || '8th Grade'}
-                                </span>
+                                <span className={styles.studentName}>Student</span>
+                                <span className={styles.studentGradeBadge}>8th Grade</span>
                               </div>
                             </div>
                           </div>
@@ -225,7 +234,11 @@ export const TeacherSetupView: React.FC<Props> = ({
 
                     {scenario && (
                       <div className={styles.scenarioFooter}>
-                        <strong className={styles.scenarioTopicStrong}>Topic:</strong> {scenario.title} · Sam & Anthony's illness sequence
+                        <strong className={styles.scenarioTopicStrong}>Topic:</strong>{' '}
+                        {scenario.title}
+                        {selectedTab === 'MATH'
+                          ? ' · Quiz review & combining like terms'
+                          : " · Sam & Anthony's illness sequence"}
                       </div>
                     )}
                   </div>
@@ -234,31 +247,23 @@ export const TeacherSetupView: React.FC<Props> = ({
                 {/* Enter Classroom Action Button */}
                 <div className={styles.submitRow}>
                   <button
-                    id="btn-enter-science-classroom"
+                    id={selectedTab === 'MATH' ? 'btn-enter-math-classroom' : 'btn-enter-science-classroom'}
                     type="submit"
                     disabled={isLoading || !teacherName.trim()}
                     className={`btn-primary animate-glow ${styles.enterButton}`}
                   >
-                    {isLoading ? 'Opening Classroom...' : 'Enter Science Classroom & Start Teaching →'}
+                    {isLoading
+                      ? 'Opening Classroom...'
+                      : `Enter ${selectedTab === 'MATH' ? 'Math' : 'Science'} Classroom & Start Teaching →`}
                   </button>
                 </div>
               </form>
             </div>
           ) : (
-            /* Tab 2: Math Classroom Preview (Coming Soon) */
-            <div className={`glass-panel animate-slide-up ${styles.mathPlaceholderCard}`}>
-              <div className={styles.mathIcon}>📐</div>
-              <h3 className={styles.mathTitle}>Math Classroom</h3>
-              <p className={styles.mathDescription}>
-                The Math Classroom is currently under development. AI-generated dynamic math scenarios (ratios, algebraic logic, word problems) will be available in the next release!
+            <div className={`glass-panel animate-slide-up ${styles.setupCard}`}>
+              <p className={styles.classroomDesc}>
+                No classroom data available for {selectedTab}.
               </p>
-              <button
-                type="button"
-                className={`btn-secondary ${styles.switchBackBtn}`}
-                onClick={() => setSelectedTab('SCIENCE')}
-              >
-                ← Switch back to Science Classroom
-              </button>
             </div>
           )}
         </div>

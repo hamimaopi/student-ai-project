@@ -16,15 +16,20 @@ public class ClassroomDiscourseArbiter {
     private static final Map<String, List<String>> NAME_ALIASES = Map.of(
             "marcus", List.of("marcus", "markus", "marcos", "marcuss"),
             "lena", List.of("lena", "leena", "leana", "lina"),
-            "sue", List.of("sue", "su", "suzy", "susie")
+            "sue", List.of("sue", "su", "suzy", "susie"),
+            "matty", List.of("matty", "mattie", "matt", "mat"),
+            "melinda", List.of("melinda", "malinda", "mellinda", "mel"),
+            "toby", List.of("toby", "tobias", "tobi", "tobie")
     );
+
+    private static final String ALL_NAMES = "marcus|markus|marcos|marcuss|lena|leena|leana|lina|sue|su|suzy|susie|matty|mattie|matt|mat|melinda|malinda|mellinda|mel|toby|tobias|tobi|tobie";
 
     // Tier 3: Peer Exclusion Query (e.g. "Does anyone agree with Marcus?", "anyone disagree with sue?", "who agrees with lena?", "Marcus thinks X... does anyone have a different idea?")
     private static final Pattern PEER_EXCLUSION_QUERY = Pattern.compile(
             "(?i)\\b(?:(?:does\\s+)?anyone|anybody|who|someone|anyone\\s+else|everybody\\s+else|rest\\s+of\\s+(?:the\\s+)?class)\\b.*?"
             + "\\b(?:agree|disagree|think\\s+differently|different\\s+(?:explanation|opinion|thought|idea)|another\\s+(?:explanation|opinion|thought|idea))\\b.*?"
-            + "\\b(marcus|markus|marcos|marcuss|lena|leena|leana|lina|sue|su|suzy|susie)\\b"
-            + "|\\b(marcus|markus|marcos|marcuss|lena|leena|leana|lina|sue|su|suzy|susie)\\b.*?"
+            + "\\b(" + ALL_NAMES + ")\\b"
+            + "|\\b(" + ALL_NAMES + ")\\b.*?"
             + "\\b(?:does\\s+anyone|anyone\\s+else|who|who\\s+else|anybody|anybody\\s+else|does\\s+anybody)\\b.*?"
             + "\\b(?:agree|disagree|think|have\\s+a\\s+different|have\\s+another)\\b"
     );

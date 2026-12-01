@@ -204,4 +204,46 @@ class PromptBuilderTest {
         assertTrue(prompt.contains("=== PEER DISCUSSION FOCUS ==="));
         assertTrue(prompt.contains("The teacher specifically asked you about what Marcus said."));
     }
+
+    @Test
+    @DisplayName("Math classroom prompt enforces under 15 words and single misconception rules")
+    void testMathPromptGeneration() {
+        Student matty = Student.builder()
+                .id(UUID.randomUUID())
+                .name("Matty")
+                .gradeLevel("8th grade")
+                .personality("Confident and articulate.")
+                .build();
+
+        Scenario mathScenario = Scenario.builder()
+                .id(UUID.randomUUID())
+                .title("Combining Like Terms: Simplifying Expressions")
+                .description("Simplifying algebraic expressions like 3x + 2y.")
+                .build();
+
+        StudentMentalModel mathModel = StudentMentalModel.builder()
+                .id(UUID.randomUUID())
+                .student(matty)
+                .scenario(mathScenario)
+                .wrongBelief("Terms with different variables combine into a compound term (3x + 2y = 5xy).")
+                .whyItFeelsRight("You have 3 of x and 2 of y, so together you have 5 xy's.")
+                .defenses(List.of("3 plus 2 is 5, and x and y are both there!"))
+                .build();
+
+        String prompt = promptBuilder.buildSystemPrompt(
+                matty,
+                mathScenario,
+                mathModel,
+                StudentState.CONFIDENTLY_WRONG,
+                0,
+                null
+        );
+
+        assertTrue(prompt.contains("UNDER 15 WORDS"));
+        assertTrue(prompt.contains("SHARED LESSON MISCONCEPTION"));
+        assertTrue(prompt.contains("ACTIVE CLASSROOM LISTENING"));
+        assertTrue(prompt.contains("Terms with different variables combine into a compound term"));
+        assertTrue(prompt.contains("=== YOUR BELIEFS & MISCONCEPTION (WHEN DISCUSSING THE MATH LESSON) ==="));
+        assertTrue(prompt.contains("RULE FOR CONFIDENTLY_WRONG:"));
+    }
 }

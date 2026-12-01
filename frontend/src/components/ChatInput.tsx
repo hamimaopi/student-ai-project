@@ -11,6 +11,7 @@ interface Props {
   onSelectStudent?: (studentId: string | null) => void;
   studentState?: StudentState;
   studentName?: string;
+  classroomSubject?: string;
 }
 
 interface StateHintConfig {
@@ -21,7 +22,7 @@ interface StateHintConfig {
   starters: string[];
 }
 
-const OPEN_CLASS_HINTS: StateHintConfig = {
+const SCIENCE_OPEN_CLASS_HINTS: StateHintConfig = {
   tag: 'OPEN CLASSROOM INQUIRY',
   icon: '✨',
   colorVar: 'var(--accent-cyan)',
@@ -34,7 +35,7 @@ const OPEN_CLASS_HINTS: StateHintConfig = {
   ]
 };
 
-const STATE_HINTS: Record<StudentState, StateHintConfig> = {
+const SCIENCE_STATE_HINTS: Record<StudentState, StateHintConfig> = {
   CONFIDENTLY_WRONG: {
     tag: 'PROBING MISCONCEPTION',
     icon: '🔴',
@@ -97,6 +98,82 @@ const STATE_HINTS: Record<StudentState, StateHintConfig> = {
   }
 };
 
+const MATH_OPEN_CLASS_HINTS: StateHintConfig = {
+  tag: 'ALGEBRA QUIZ INQUIRY',
+  icon: '✨',
+  colorVar: 'var(--accent-cyan)',
+  bgVar: 'rgba(56, 189, 248, 0.15)',
+  starters: [
+    "Looking at Question 4 on the quiz, how did you simplify 3x + 2y + 5x + 4?",
+    "Which terms in 3x + 2y + 5x + 4 can actually be combined together?",
+    "Matty got 10xy + 4, Melinda got 8x + 6y, and Toby got 14xy—what did each of you do?",
+    "Can someone explain why terms with different variables or constants cannot be combined?"
+  ]
+};
+
+const MATH_STATE_HINTS: Record<StudentState, StateHintConfig> = {
+  CONFIDENTLY_WRONG: {
+    tag: 'PROBING MISCONCEPTION',
+    icon: '🔴',
+    colorVar: 'var(--state-confidently-wrong)',
+    bgVar: 'var(--state-confidently-wrong-bg)',
+    starters: [
+      "Matty got 10xy + 4, Melinda got 8x + 6y, and Toby got 14xy—how did each of you get your answers?",
+      "Can we combine terms if their variable letters or constants are different?",
+      "What happens if we substitute x = 2 and y = 3 into 3x + 2y compared to 5xy?",
+      "If you have 3 apples and 2 oranges, do you have 5 apple-oranges?"
+    ]
+  },
+  DEFENSIVE: {
+    tag: 'DE-ESCALATING',
+    icon: '🟠',
+    colorVar: 'var(--state-defensive)',
+    bgVar: 'var(--state-defensive-bg)',
+    starters: [
+      "Let's test an example: what is 3(1) + 2(2) compared to 5(1)(2)?",
+      "Why does an algebraic expression have to simplify into a single term?",
+      "Why can we add 3x and 5x, but not 8x and 2y?",
+      "What does the plus sign between unlike terms tell us?"
+    ]
+  },
+  CONFUSED: {
+    tag: 'GUIDING DISCOVERY',
+    icon: '🟡',
+    colorVar: 'var(--state-confused)',
+    bgVar: 'var(--state-confused-bg)',
+    starters: [
+      "Notice how substituting numbers gave different values—what does that show?",
+      "Does 'simplifying' always mean collapsing into one single term?",
+      "What parts of a term must match exactly for them to be 'like terms'?",
+      "If x and y represent different unknown quantities, why can't we merge them?"
+    ]
+  },
+  TENTATIVELY_CORRECT: {
+    tag: 'SOLIDIFYING CONCEPT',
+    icon: '🔵',
+    colorVar: 'var(--state-tentatively-correct)',
+    bgVar: 'var(--state-tentatively-correct-bg)',
+    starters: [
+      "Exactly! So what is the final simplified form of 3x + 2y + 5x + 4?",
+      "How do we know 8x + 2y + 4 is already in simplest form?",
+      "Toby, do you agree with Melinda's reasoning about keeping unlike terms separate?",
+      "Can you explain the rule for combining like terms in your own words?"
+    ]
+  },
+  UNDERSTANDING: {
+    tag: 'SYNTHESIS & MASTERY',
+    icon: '🟢',
+    colorVar: 'var(--state-understanding)',
+    bgVar: 'var(--state-understanding-bg)',
+    starters: [
+      "Spot on! How would you explain to someone on the quiz why 8x + 2y cannot be 10xy?",
+      "What is the difference between adding like terms and multiplying terms?",
+      "Try simplifying 4x + 3y + 2x + 7 + y — walk the class through each step!",
+      "Great algebraic reasoning! Ready to review your debrief summary?"
+    ]
+  }
+};
+
 export const ChatInput: React.FC<Props> = ({
   onSendMessage,
   disabled,
@@ -104,10 +181,19 @@ export const ChatInput: React.FC<Props> = ({
   selectedStudentId,
   onSelectStudent,
   studentState = 'CONFIDENTLY_WRONG',
-  studentName = 'Sue'
+  studentName = 'Sue',
+  classroomSubject
 }) => {
   const [content, setContent] = useState<string>('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Check if current context is Math
+  const isMath =
+    (classroomSubject && classroomSubject.toUpperCase().includes('MATH')) ||
+    participants?.some((p) => ['Matty', 'Melinda', 'Toby'].includes(p.studentName));
+
+  const openClassHints = isMath ? MATH_OPEN_CLASS_HINTS : SCIENCE_OPEN_CLASS_HINTS;
+  const stateHints = isMath ? MATH_STATE_HINTS : SCIENCE_STATE_HINTS;
 
   // Determine active student context
   const targetParticipant = participants?.find((p) => p.studentId === selectedStudentId);
@@ -115,8 +201,8 @@ export const ChatInput: React.FC<Props> = ({
   const activeStudentState = targetParticipant ? targetParticipant.currentState : studentState;
 
   const activeHintConfig = activeStudentName
-    ? (STATE_HINTS[activeStudentState] || STATE_HINTS.CONFIDENTLY_WRONG)
-    : OPEN_CLASS_HINTS;
+    ? (stateHints[activeStudentState] || stateHints.CONFIDENTLY_WRONG)
+    : openClassHints;
 
   useEffect(() => {
     if (!disabled && textareaRef.current) {

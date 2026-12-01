@@ -52,10 +52,10 @@ public class TransitionEvaluator {
             - CONTRADICTION: Teacher highlights a contradiction or counterexample in the student's belief.
             - GUIDED_DISCOVERY: Teacher leads the student step-by-step to discover the mechanism themselves.
             - CONFIRMATION: Teacher affirms the student's correct reasoning.
-            - OFF_TOPIC: Unrelated chit-chat, greetings ("Hi", "Good morning"), pleasantries ("How are you?"), personal questions ("fun fact", "weekend"), or statements with NO science lesson inquiry.
+            - OFF_TOPIC: Unrelated chit-chat, greetings ("Hi", "Good morning"), pleasantries ("How are you?"), personal questions ("fun fact", "weekend"), or statements with NO academic lesson inquiry.
 
             Rule for Mixed Messages:
-            - If the teacher combines a greeting with a science question (e.g. "Hi Sue, why did Anthony get sick?"), classify by its pedagogical strategy (e.g., PROBING or GUIDED_DISCOVERY), NOT OFF_TOPIC.
+            - If the teacher combines a greeting with a lesson question (e.g. "Hi Sue, why did Anthony get sick?" or "Hi Matty, how do we combine 3x + 2y?"), classify by its pedagogical strategy (e.g., PROBING or GUIDED_DISCOVERY), NOT OFF_TOPIC.
 
             Recommendation Rules:
             - ADVANCE: If the teacher asked a thoughtful question that challenges the misconception or provided clear reasoning that resolves confusion.
@@ -156,10 +156,21 @@ public class TransitionEvaluator {
         }
 
         String lower = teacherMessage.toLowerCase().trim();
-        boolean mentionsLesson = lower.contains("sick") || lower.contains("anthony") || lower.contains("sam")
+        boolean mentionsScienceLesson = lower.contains("sick") || lower.contains("anthony") || lower.contains("sam")
                 || lower.contains("virus") || lower.contains("cold") || lower.contains("germ")
                 || lower.contains("basketball") || lower.contains("symptom") || lower.contains("illness")
                 || lower.contains("infect") || lower.contains("tired") || lower.contains("exhaust");
+
+        boolean mentionsMathLesson = lower.contains("term") || lower.contains("combine") || lower.contains("like")
+                || lower.contains("variable") || lower.contains("exponent") || lower.contains("coefficient")
+                || lower.contains("constant") || lower.contains("simplify") || lower.contains("algebra")
+                || lower.contains("expression") || lower.contains("equation") || lower.contains("add")
+                || lower.contains("plus") || lower.contains("minus") || lower.contains("multiply")
+                || lower.contains("substitut") || lower.contains("solve")
+                || lower.contains("quiz") || lower.contains("question") || lower.contains("problem")
+                || lower.matches(".*\\b[xy]\\b.*") || lower.matches(".*\\b\\d+[a-z]\\b.*");
+
+        boolean mentionsLesson = mentionsScienceLesson || mentionsMathLesson;
 
         boolean isGreeting = lower.matches("^(hi|hello|hey|good morning|good afternoon|good evening|howdy|what's up|sup|greetings)[!., ]*.*");
         boolean isCasual = isGreeting || lower.contains("weekend") || lower.contains("fun fact")

@@ -85,8 +85,8 @@ public class DebriefEvaluator {
         }
 
         String systemPrompt = """
-            You are an expert pedagogical coach evaluating a middle school science teacher's whole-class facilitation.
-            The teacher engaged multiple students in inquiry regarding disease transmission and incubation periods.
+            You are an expert pedagogical coach evaluating a middle school teacher's whole-class facilitation.
+            The teacher engaged multiple students in inquiry regarding the lesson scenario, evidence, and concepts.
 
             Analyze the classroom transcript and return ONLY a valid JSON object matching this schema:
             {
@@ -256,14 +256,26 @@ public class DebriefEvaluator {
 
             JsonNode node = objectMapper.readTree(extracted);
 
+            boolean isMath = participants.stream()
+                    .anyMatch(p -> p.getStudent() != null &&
+                            (p.getStudent().getName().equalsIgnoreCase("Matty")
+                                    || p.getStudent().getName().equalsIgnoreCase("Melinda")
+                                    || p.getStudent().getName().equalsIgnoreCase("Toby")));
+
             String summary = node.path("summary").asText(
-                    "The teacher guided the classroom through scientific inquiry into disease transmission."
+                    isMath
+                            ? "The teacher guided the classroom through algebraic inquiry into combining like terms."
+                            : "The teacher guided the classroom through scientific inquiry into disease transmission."
             );
 
             String breakthroughMoment = node.path("breakthroughMoment").asText(
-                    masteryAchieved
+                    isMath
+                            ? (masteryAchieved
+                            ? "The class recognized that only terms with identical variables and exponents can be combined."
+                            : "Students actively began questioning whether unlike terms or constants can be combined.")
+                            : (masteryAchieved
                             ? "The class recognized that cold viruses require transmission from a pathogen host and an incubation period, rather than fatigue alone."
-                            : "Students actively began questioning whether physical tiredness alone could produce viral illnesses."
+                            : "Students actively began questioning whether physical tiredness alone could produce viral illnesses.")
             );
 
             String classroomManagementAdvice = node.path("classroomManagementAdvice").asText(
@@ -318,11 +330,17 @@ public class DebriefEvaluator {
                 JsonNode studentNode = outcomesNode.path(name);
                 String breakthrough = studentNode.path("breakthroughMoment").asText("");
                 if (breakthrough.isBlank()) {
-                    breakthrough = studentMastery
+                    breakthrough = isMath
+                            ? (studentMastery
+                            ? String.format("%s recognized how to correctly identify and combine like terms.", name)
+                            : (fin == StudentState.CONFUSED || fin == StudentState.TENTATIVELY_CORRECT
+                            ? String.format("%s began questioning their misconception about combining terms.", name)
+                            : String.format("%s actively engaged in the algebraic discussion and evaluated peer rules.", name)))
+                            : (studentMastery
                             ? String.format("%s recognized viral pathogens and incubation periods as the true cause of the cold.", name)
                             : (fin == StudentState.CONFUSED || fin == StudentState.TENTATIVELY_CORRECT
                             ? String.format("%s began questioning whether basketball tiredness alone could generate viruses.", name)
-                            : String.format("%s actively engaged in the discussion and evaluated peer perspectives.", name));
+                            : String.format("%s actively engaged in the discussion and evaluated peer perspectives.", name)));
                 }
 
                 outcomes.put(name, DebriefData.StudentOutcome.builder()
@@ -458,6 +476,12 @@ public class DebriefEvaluator {
         breakdown.put("GUIDED_DISCOVERY", 35);
         breakdown.put("TELLING", 15);
 
+        boolean isMath = participants.stream()
+                .anyMatch(p -> p.getStudent() != null &&
+                        (p.getStudent().getName().equalsIgnoreCase("Matty")
+                                || p.getStudent().getName().equalsIgnoreCase("Melinda")
+                                || p.getStudent().getName().equalsIgnoreCase("Toby")));
+
         Map<String, DebriefData.StudentOutcome> outcomes = new LinkedHashMap<>();
         for (SessionParticipant p : participants) {
             if (p.getStudent() == null) continue;
@@ -467,11 +491,17 @@ public class DebriefEvaluator {
                     : StudentState.CONFIDENTLY_WRONG;
             StudentState fin = p.getCurrentState();
             boolean studentMastery = fin == StudentState.UNDERSTANDING;
-            String breakthrough = studentMastery
+            String breakthrough = isMath
+                    ? (studentMastery
+                    ? String.format("%s mastered combining like terms and accurately simplifying algebraic expressions.", name)
+                    : (fin == StudentState.CONFUSED || fin == StudentState.TENTATIVELY_CORRECT
+                    ? String.format("%s began questioning their initial algebraic misconception.", name)
+                    : String.format("%s actively engaged in the discussion and began considering peer hypotheses.", name)))
+                    : (studentMastery
                     ? String.format("%s connected Anthony's exposure to Sam's cold with the multi-day incubation period.", name)
                     : (fin == StudentState.CONFUSED || fin == StudentState.TENTATIVELY_CORRECT
                     ? String.format("%s began questioning whether basketball tiredness could generate viruses on its own.", name)
-                    : String.format("%s actively engaged in the discussion and began considering peer hypotheses.", name));
+                    : String.format("%s actively engaged in the discussion and began considering peer hypotheses.", name)));
 
             outcomes.put(name, DebriefData.StudentOutcome.builder()
                     .studentName(name)
@@ -483,13 +513,21 @@ public class DebriefEvaluator {
                     .build());
         }
 
-        String summary = masteryAchieved
+        String summary = isMath
+                ? (masteryAchieved
+                ? "Excellent classroom orchestration! You guided the class to deconstruct their algebraic misconceptions and master combining like terms."
+                : "A productive mathematics discussion. The students made noticeable progress challenging their initial misconceptions and evaluating algebraic expressions.")
+                : (masteryAchieved
                 ? "Excellent classroom orchestration! You guided the class to deconstruct the correlation vs. causation fallacy regarding the basketball game and understand viral incubation."
-                : "A productive scientific discussion. The students made noticeable progress challenging their initial misconceptions and evaluating how illnesses spread.";
+                : "A productive scientific discussion. The students made noticeable progress challenging their initial misconceptions and evaluating how illnesses spread.");
 
-        String breakthrough = masteryAchieved
+        String breakthrough = isMath
+                ? (masteryAchieved
+                ? "The class reached a shared understanding of how to identify and combine like terms correctly."
+                : "The students began questioning their rules for adding variable terms and constants.")
+                : (masteryAchieved
                 ? "The class reached a shared realization that exposure days earlier to Sam was the true cause of Anthony's illness."
-                : "The students began distinguishing between feeling tired and catching a biological virus.";
+                : "The students began distinguishing between feeling tired and catching a biological virus.");
 
         String advice = generateEquityAdvice(equityBreakdown);
         StudentState primaryFinalState = participants.isEmpty() ? StudentState.CONFIDENTLY_WRONG : participants.get(0).getCurrentState();
@@ -509,7 +547,10 @@ public class DebriefEvaluator {
                         "Encouraged peer comparison of ideas rather than immediately confirming or denying responses.",
                         "Maintained an open, collaborative classroom inquiry culture."
                 ))
-                .growthOpportunities(List.of(
+                .growthOpportunities(isMath ? List.of(
+                        "Prompt students to directly test each other's ideas with concrete values (e.g. 'Melinda, what happens if x = 2 in Matty's expression?').",
+                        "Explicitly highlight the definition of like terms (same variable and same exponent) before formal simplification."
+                ) : List.of(
                         "Prompt students to directly respond to each other's ideas ('Lena, what do you think of Marcus's hypothesis?').",
                         "Explicitly highlight the timeline delay (incubation period) before drawing final conclusions."
                 ))
@@ -598,6 +639,25 @@ public class DebriefEvaluator {
         if (equityBreakdown == null || equityBreakdown.isEmpty()) {
             return "Encourage balanced contributions by calling on diverse voices and prompting peer-to-peer reactions.";
         }
+
+        // Math classroom equity advice
+        if (equityBreakdown.containsKey("Melinda") || equityBreakdown.containsKey("Matty") || equityBreakdown.containsKey("Toby")) {
+            Integer mattyPct = equityBreakdown.getOrDefault("Matty", 0);
+            Integer melindaPct = equityBreakdown.getOrDefault("Melinda", 0);
+            Integer tobyPct = equityBreakdown.getOrDefault("Toby", 0);
+
+            if (melindaPct < 15) {
+                return "Melinda was cautious this session (" + melindaPct + "% of student turns). In future discussions, try inviting Melinda early to share her algebraic reasoning before more outspoken peers solidify the direction.";
+            } else if (mattyPct > 60) {
+                return "Matty dominated the discussion (" + mattyPct + "% of turns). You can gently channel his confidence by asking him to test his rules against examples proposed by Melinda and Toby.";
+            } else if (Math.abs(mattyPct - 35) <= 15 && Math.abs(melindaPct - 30) <= 15 && Math.abs(tobyPct - 35) <= 15) {
+                return "Commendable attention equity! Participation was well-balanced among Matty, Melinda, and Toby, fostering collaborative algebraic problem-solving.";
+            } else {
+                return "Good facilitation! Continue prompting students to test algebraic expressions together to deepen conceptual understanding.";
+            }
+        }
+
+        // Science classroom equity advice
         Integer marcusPct = equityBreakdown.getOrDefault("Marcus", 0);
         Integer lenaPct = equityBreakdown.getOrDefault("Lena", 0);
         Integer suePct = equityBreakdown.getOrDefault("Sue", 0);

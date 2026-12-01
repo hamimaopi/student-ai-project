@@ -63,13 +63,16 @@ public class StudentResponseGenerator {
             cleaned = cleaned.substring(1, cleaned.length() - 1).trim();
         }
 
-        // Strip prefixes like "Sue: ", "Marcus: ", "Lena: ", or "Student: "
+        // Strip prefixes like "Sue: ", "Marcus: ", "Lena: ", "Matty: ", "Melinda: ", "Toby: ", or "Student: "
         List<String> prefixes = List.of(
                 studentName + ":",
                 "Student:",
                 "Marcus:",
                 "Lena:",
-                "Sue:"
+                "Sue:",
+                "Matty:",
+                "Melinda:",
+                "Toby:"
         );
         for (String p : prefixes) {
             if (cleaned.toLowerCase().startsWith(p.toLowerCase())) {

@@ -242,4 +242,44 @@ class DebriefEvaluatorTest {
         assertNotNull(debrief.getStrategyBreakdown());
         assertFalse(debrief.getStrengths().isEmpty());
     }
+
+    @Test
+    @DisplayName("Math multi-student debrief generates algebraic summary and targeted equity advice")
+    void testMathMultiStudentDebrief() {
+        Student matty = Student.builder().name("Matty").build();
+        Student melinda = Student.builder().name("Melinda").build();
+        Student toby = Student.builder().name("Toby").build();
+
+        SessionParticipant pMatty = SessionParticipant.builder()
+                .student(matty)
+                .currentState(StudentState.UNDERSTANDING)
+                .turnsSpoken(5)
+                .build();
+
+        SessionParticipant pMelinda = SessionParticipant.builder()
+                .student(melinda)
+                .currentState(StudentState.CONFUSED)
+                .turnsSpoken(1)
+                .build();
+
+        SessionParticipant pToby = SessionParticipant.builder()
+                .student(toby)
+                .currentState(StudentState.TENTATIVELY_CORRECT)
+                .turnsSpoken(4)
+                .build();
+
+        DebriefData debrief = evaluator.parseMultiStudentDebriefResponse(
+                "",
+                List.of(pMatty, pMelinda, pToby),
+                List.of(),
+                Map.of("Matty", 50, "Melinda", 10, "Toby", 40),
+                false
+        );
+
+        assertNotNull(debrief);
+        assertTrue(debrief.getSummary().contains("algebraic"));
+        assertTrue(debrief.getClassroomManagementAdvice().contains("Melinda was cautious"));
+        assertFalse(debrief.getClassroomManagementAdvice().contains("Marcus"));
+        assertFalse(debrief.getClassroomManagementAdvice().contains("Lena"));
+    }
 }

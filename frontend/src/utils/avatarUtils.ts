@@ -1,12 +1,16 @@
 /**
  * Student avatar mapping utility.
- * Maps Marcus to Fregley.png, Lena to Lupe Lopez.png, and Sue to avatar_sue.png.
+ * Maps Science students: Marcus to Fregley.png, Lena to Lupe Lopez.png, Sue to avatar_sue.png.
+ * Maps Math students: Matty to avatar_matty.svg, Melinda to avatar_melinda.svg, Toby to avatar_toby.svg.
  */
 
 export const STUDENT_AVATARS: Record<string, string> = {
   Marcus: '/images/Fregley.png',
   Lena: '/images/Lupe Lopez.png',
-  Sue: '/images/avatar_sue.png'
+  Sue: '/images/avatar_sue.png',
+  Matty: '/images/avatar_matty.svg',
+  Melinda: '/images/avatar_melinda.svg',
+  Toby: '/images/avatar_toby.svg'
 };
 
 export function getStudentAvatarUrl(
@@ -27,6 +31,15 @@ export function getStudentAvatarUrl(
     if (trimmed === 'sue') {
       return STUDENT_AVATARS.Sue;
     }
+    if (trimmed === 'matty') {
+      return STUDENT_AVATARS.Matty;
+    }
+    if (trimmed === 'melinda') {
+      return STUDENT_AVATARS.Melinda;
+    }
+    if (trimmed === 'toby') {
+      return STUDENT_AVATARS.Toby;
+    }
   }
 
   if (avatarUrl) {
@@ -39,6 +52,15 @@ export function getStudentAvatarUrl(
     }
     if (lowerUrl.includes('sue')) {
       return STUDENT_AVATARS.Sue;
+    }
+    if (lowerUrl.includes('matty')) {
+      return STUDENT_AVATARS.Matty;
+    }
+    if (lowerUrl.includes('melinda')) {
+      return STUDENT_AVATARS.Melinda;
+    }
+    if (lowerUrl.includes('toby')) {
+      return STUDENT_AVATARS.Toby;
     }
     return avatarUrl;
   }

@@ -50,24 +50,29 @@ export default function App() {
     return () => { isMounted = false; };
   }, []);
 
-  const handleStartSession = async (teacherName: string, teacherBadge: TeacherBadge) => {
+  const handleStartSession = async (
+    teacherName: string,
+    teacherBadge: TeacherBadge,
+    classroomId?: string,
+    scenarioId?: string
+  ) => {
     if (classrooms.length === 0) {
       throw new Error('No classrooms available to start a session.');
     }
 
-    const defaultClassroom = classrooms[0];
-    const defaultScenario = defaultClassroom.scenarios?.[0];
+    const targetClassroom = (classroomId ? classrooms.find((c) => c.id === classroomId) : null) || classrooms[0];
+    const targetScenario = (scenarioId ? targetClassroom.scenarios?.find((s) => s.id === scenarioId) : null) || targetClassroom.scenarios?.[0];
 
-    if (!defaultScenario) {
+    if (!targetScenario) {
       throw new Error('No scenario configured in this classroom.');
     }
 
     const session = await api.createSession({
       teacherName,
       teacherBadge,
-      classroomId: defaultClassroom.id,
-      scenarioId: defaultScenario.id,
-      studentIds: defaultClassroom.students?.map((s) => s.id)
+      classroomId: targetClassroom.id,
+      scenarioId: targetScenario.id,
+      studentIds: targetClassroom.students?.map((s) => s.id)
     });
 
     setActiveSession(session);
@@ -122,13 +127,14 @@ export default function App() {
       ) : isLoading ? (
         <div className={styles.loadingContainer}>
           <div className={styles.loadingIcon}>🔬</div>
-          <h3 className={styles.loadingTitle}>Loading Science Classroom...</h3>
+          <h3 className={styles.loadingTitle}>Loading Classroom Lab...</h3>
           <p className={styles.loadingSubtitle}>
             Initializing curriculum and student models
           </p>
         </div>
-      ) : !activeSession && activeClassroom ? (
+      ) : !activeSession && classrooms.length > 0 ? (
         <TeacherSetupView
+          classrooms={classrooms}
           classroom={activeClassroom}
           onStartSession={handleStartSession}
           isLoading={isLoading}

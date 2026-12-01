@@ -277,4 +277,31 @@ class ClassroomDiscourseArbiterTest {
         assertEquals("Marcus", result.getTargetParticipant().getStudent().getName());
         assertEquals("DIRECT_VOCATIVE_ADDRESS", result.getRoutingReason());
     }
+
+    @Test
+    @DisplayName("Math classroom participants: Direct address and peer reference (Matty & Melinda)")
+    void testMathClassroomArbiter() {
+        Student matty = Student.builder().id(UUID.randomUUID()).name("Matty").participationWeight(40).build();
+        Student melinda = Student.builder().id(UUID.randomUUID()).name("Melinda").participationWeight(30).build();
+        Student toby = Student.builder().id(UUID.randomUUID()).name("Toby").participationWeight(30).build();
+
+        SessionParticipant pMatty = SessionParticipant.builder().student(matty).build();
+        SessionParticipant pMelinda = SessionParticipant.builder().student(melinda).build();
+        SessionParticipant pToby = SessionParticipant.builder().student(toby).build();
+        List<SessionParticipant> mathParticipants = List.of(pMatty, pMelinda, pToby);
+
+        // Vocative to Matty
+        ArbitrationResult res1 = arbiter.arbitrate("Matty, what did you get?", null, mathParticipants, null);
+        assertEquals("Matty", res1.getTargetParticipant().getStudent().getName());
+
+        // Peer invitation: Melinda asked about Matty
+        ArbitrationResult res2 = arbiter.arbitrate("Melinda, do you agree with Matty?", null, mathParticipants, null);
+        assertEquals("Melinda", res2.getTargetParticipant().getStudent().getName());
+        assertEquals("Matty", res2.getReferencedPeerName());
+
+        // Peer exclusion: anyone agree with Toby?
+        ArbitrationResult res3 = arbiter.arbitrate("Does anyone agree with Toby?", null, mathParticipants, null);
+        assertNotEquals("Toby", res3.getTargetParticipant().getStudent().getName());
+        assertEquals("Toby", res3.getReferencedPeerName());
+    }
 }

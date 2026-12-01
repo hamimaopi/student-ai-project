@@ -15,27 +15,27 @@ const STATE_CONFIG: Record<
   CONFIDENTLY_WRONG: {
     label: 'Confidently Wrong',
     icon: '🔴',
-    explanation: 'Convinced that running hard in basketball made Anthony sick.'
+    explanation: 'Firmly believes their initial misconception.'
   },
   DEFENSIVE: {
     label: 'Defensive',
     icon: '🟠',
-    explanation: 'Pushing back against teacher hints and defending her theory.'
+    explanation: 'Pushing back against challenges and defending their reasoning.'
   },
   CONFUSED: {
     label: 'Confused & Puzzled',
     icon: '🟡',
-    explanation: 'Questioning how cold viruses work and why Sam got sick first.'
+    explanation: 'Questioning their initial idea and expressing genuine uncertainty.'
   },
   TENTATIVELY_CORRECT: {
     label: 'Tentatively Correct',
     icon: '🔵',
-    explanation: 'Connecting Sam to Anthony, testing incubation period cautiously.'
+    explanation: 'Testing the correct principle cautiously.'
   },
   UNDERSTANDING: {
     label: 'Full Understanding',
     icon: '🟢',
-    explanation: 'Understands transmission between people and incubation delay!'
+    explanation: 'Fully grasps the concept and explains it accurately!'
   }
 };
 

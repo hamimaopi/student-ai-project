@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg-toby" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="skin-toby" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fae3d2"/>
+      <stop offset="100%" stop-color="#e8be9e"/>
+    </linearGradient>
+    <linearGradient id="shirt-toby" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Circle -->
+  <circle cx="64" cy="64" r="64" fill="url(#bg-toby)"/>
+  <circle cx="64" cy="64" r="60" fill="#fffbeb" opacity="0.15"/>
+  <!-- Shirt/Body -->
+  <path d="M26 128 C26 102, 42 94, 64 94 C86 94, 102 102, 102 128 Z" fill="url(#shirt-toby)"/>
+  <!-- Hoodie collar -->
+  <path d="M50 94 L64 108 L78 94 Z" fill="#9a3412"/>
+  <path d="M54 94 L64 104 L74 94 Z" fill="#e8be9e"/>
+  <!-- Neck -->
+  <rect x="56" y="81" width="16" height="15" rx="3" fill="url(#skin-toby)"/>
+  <!-- Head & Ears -->
+  <circle cx="39" cy="66" r="6.5" fill="url(#skin-toby)"/>
+  <circle cx="89" cy="66" r="6.5" fill="url(#skin-toby)"/>
+  <rect x="43" y="43" width="42" height="47" rx="20" fill="url(#skin-toby)"/>
+  <!-- Eyes -->
+  <circle cx="53" cy="63" r="3.2" fill="#292524"/>
+  <circle cx="75" cy="63" r="3.2" fill="#292524"/>
+  <circle cx="54.2" cy="62" r="1.1" fill="#ffffff"/>
+  <circle cx="76.2" cy="62" r="1.1" fill="#ffffff"/>
+  <!-- Freckles -->
+  <circle cx="49" cy="68" r="0.9" fill="#c27d53"/>
+  <circle cx="51" cy="70" r="0.9" fill="#c27d53"/>
+  <circle cx="53" cy="69" r="0.9" fill="#c27d53"/>
+  <circle cx="75" cy="69" r="0.9" fill="#c27d53"/>
+  <circle cx="77" cy="70" r="0.9" fill="#c27d53"/>
+  <circle cx="79" cy="68" r="0.9" fill="#c27d53"/>
+  <!-- Eyebrows (friendly/curious) -->
+  <path d="M48 56 Q53 54 58 56" stroke="#44403c" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M70 56 Q75 54 80 56" stroke="#44403c" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- Nose -->
+  <path d="M64 64 L62 70 L66 70" stroke="#ba8261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Cheerful Smile -->
+  <path d="M56 75 Q64 83 72 75" stroke="#993d20" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+  <!-- Hair (short wavy reddish-brown / auburn) -->
+  <path d="M41 47 C40 32, 88 32, 87 47 C85 41, 75 39, 64 40 C53 39, 44 41, 41 47 Z" fill="#854d0e"/>
+  <path d="M43 45 Q50 36 64 36 Q78 36 85 45 Q77 41 64 41 Q51 41 43 45 Z" fill="#713f12"/>
+</svg>
+
