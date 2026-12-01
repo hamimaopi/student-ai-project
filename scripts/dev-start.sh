@@ -76,9 +76,19 @@ if [[ ! -d frontend/node_modules ]]; then
 fi
 
 echo 'Starting React/Vite...'
-(cd "$ROOT/frontend" && exec npm run dev -- --host 127.0.0.1 --port 5173 --strictPort) > "$STATE/frontend.log" 2>&1 < /dev/null &
+(cd "$ROOT/frontend" && exec npm run dev -- --host 0.0.0.0 --port 5173 --strictPort) > "$STATE/frontend.log" 2>&1 < /dev/null &
 echo $! > "$STATE/frontend.pid"
 
-printf '\nServices starting. URLs:\n  React:        http://localhost:5173\n  Spring Boot:  http://localhost:8080\n  Ollama:       http://localhost:11434\n'
+printf 'Waiting for backend and frontend to be ready...'
+for _ in {1..40}; do
+  if curl -fsS --max-time 1 http://127.0.0.1:8080/actuator/health >/dev/null 2>&1 && \
+     curl -fsS --max-time 1 http://127.0.0.1:5173 >/dev/null 2>&1; then
+    break
+  fi
+  sleep 0.5
+done
+printf ' ready!\n'
+
+printf '\nServices ready! URLs:\n  React:        http://localhost:5173\n  Spring Boot:  http://localhost:8080\n  Ollama:       http://localhost:11434\n'
 printf 'Logs: .dev-run/backend.log and .dev-run/frontend.log\n'
 printf 'Stop with: ./scripts/dev-stop.sh\n'
