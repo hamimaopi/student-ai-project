@@ -1,5 +1,25 @@
-# Local development only: expose PostgreSQL to Spring Boot running on macOS.
+# Standalone local development database stack.
+# Isolated from production (compose.yaml / project "student-ai-project"):
+# separate Compose project, container, volume, credentials, database, and host port.
+name: student-ai-project-dev
+
 services:
-  db:
+  db-dev:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DEV_DB_NAME:-student_ai_dev}
+      POSTGRES_USER: ${DEV_DB_USER:-student_ai_dev}
+      POSTGRES_PASSWORD: ${DEV_DB_PASSWORD:-student_ai_dev_password}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${DEV_DB_PORT:-5434}:5432"
+    volumes:
+      - db_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+volumes:
+  db_dev_data:

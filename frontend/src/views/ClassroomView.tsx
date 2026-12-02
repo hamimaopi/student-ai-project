@@ -146,14 +146,16 @@ export const ClassroomView: React.FC<Props> = ({
     return () => clearInterval(interval);
   }, [session.startedAt, session.endedAt]);
 
-  // Listen for End Lesson button clicks from top-right Navbar
-  const isInitialMount = useRef(true);
+  // Listen for explicit End Lesson button clicks from top-right Navbar.
+  // Compare against the last handled signal value so React.StrictMode remounts
+  // or stale signal values never automatically end a newly loaded/restored session.
+  const lastHandledEndSignal = useRef<number>(endLessonSignal ?? 0);
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
-    }
-    if (endLessonSignal && endLessonSignal > 0) {
+    if (
+      endLessonSignal !== undefined &&
+      endLessonSignal > lastHandledEndSignal.current
+    ) {
+      lastHandledEndSignal.current = endLessonSignal;
       handleEndSessionClick();
     }
   }, [endLessonSignal]);
@@ -252,8 +254,8 @@ export const ClassroomView: React.FC<Props> = ({
   const handleEndSessionClick = async () => {
     if (isEnding) return;
 
-    // Fast-path: If the session already concluded and debrief data is present, open immediately
-    if (session.debrief) {
+    // Fast-path: If the session already concluded, open debrief without re-calling /end
+    if (session.debrief || session.endedAt) {
       setShowDebrief(true);
       return;
     }

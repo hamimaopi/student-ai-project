@@ -9,6 +9,8 @@ import { ToastContainer } from './components/ToastContainer';
 import styles from './App.module.css';
 import './styles/index.css';
 
+const ACTIVE_SESSION_STORAGE_KEY = 'student_ai_active_session_id';
+
 export default function App() {
   const [classrooms, setClassrooms] = useState<ClassroomDetail[]>([]);
   const [activeSession, setActiveSession] = useState<SessionData | null>(null);
@@ -32,12 +34,25 @@ export default function App() {
 
   useEffect(() => {
     let isMounted = true;
-    api.getClassrooms()
-      .then((data) => {
-        if (isMounted) {
-          setClassrooms(data);
-          setIsLoading(false);
+    const savedSessionId = sessionStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+
+    Promise.all([
+      api.getClassrooms(),
+      savedSessionId
+        ? api.getSession(savedSessionId).catch(() => null)
+        : Promise.resolve(null)
+    ])
+      .then(([data, restoredSession]) => {
+        if (!isMounted) return;
+        setClassrooms(data);
+        if (restoredSession && !restoredSession.endedAt) {
+          setEndLessonSignal(0);
+          setIsEndingSession(false);
+          setActiveSession(restoredSession);
+        } else if (savedSessionId) {
+          sessionStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
         }
+        setIsLoading(false);
       })
       .catch((err) => {
         if (isMounted) {
@@ -49,6 +64,13 @@ export default function App() {
 
     return () => { isMounted = false; };
   }, []);
+
+  const clearActiveSessionState = () => {
+    sessionStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+    setEndLessonSignal(0);
+    setIsEndingSession(false);
+    setActiveSession(null);
+  };
 
   const handleStartSession = async (
     teacherName: string,
@@ -75,20 +97,23 @@ export default function App() {
       studentIds: targetClassroom.students?.map((s) => s.id)
     });
 
+    sessionStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, session.id);
+    setEndLessonSignal(0);
+    setIsEndingSession(false);
     setActiveSession(session);
   };
 
   const handleRestart = () => {
-    setActiveSession(null);
+    clearActiveSessionState();
   };
 
   const handleGoHome = () => {
     if (activeSession) {
       if (window.confirm('Do you want to leave the active classroom session and return to the Home page?')) {
-        setActiveSession(null);
+        clearActiveSessionState();
       }
     } else {
-      setActiveSession(null);
+      clearActiveSessionState();
     }
   };
 
@@ -141,13 +166,19 @@ export default function App() {
         />
       ) : activeSession ? (
         <ClassroomView
+          key={activeSession.id}
           session={activeSession}
-          onSessionEnded={() => setActiveSession(null)}
+          onSessionEnded={clearActiveSessionState}
           onRestart={handleRestart}
           endLessonSignal={endLessonSignal}
           isEndingSession={isEndingSession}
           onEndingChange={setIsEndingSession}
-          onSessionUpdated={(updated) => setActiveSession(updated)}
+          onSessionUpdated={(updated) => {
+            if (updated.endedAt) {
+              sessionStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+            }
+            setActiveSession(updated);
+          }}
         />
       ) : null}
 

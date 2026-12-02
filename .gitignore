@@ -7,4 +7,5 @@ backend/target/
 *.log
 *.tsbuildinfo
 .dev-run/
+.env
 backup_student_ai_pre_recovery.sql
